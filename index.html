@@ -1,0 +1,1883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FamilyHub CRM</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --secondary: #f1f5f9;
+            --accent: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --text: #1e293b;
+            --text-muted: #64748b;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --border: #e2e8f0;
+            --shadow: 0 1px 3px rgba(0,0,0,0.1);
+            --sidebar-width: 260px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        /* Layout */
+        .app {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--card);
+            border-right: 1px solid var(--border);
+            padding: 20px 0;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            z-index: 100;
+        }
+
+        .logo {
+            padding: 0 24px 20px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 20px;
+        }
+
+        .logo h1 {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .logo span {
+            font-size: 24px;
+        }
+
+        .nav {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .nav-item {
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            color: var(--text-muted);
+            transition: all 0.2s;
+            border-left: 3px solid transparent;
+        }
+
+        .nav-item:hover {
+            background: var(--secondary);
+            color: var(--text);
+        }
+
+        .nav-item.active {
+            background: var(--secondary);
+            color: var(--primary);
+            border-left-color: var(--primary);
+            font-weight: 500;
+        }
+
+        .nav-item svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .nav-badge {
+            margin-left: auto;
+            background: var(--danger);
+            color: white;
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+
+        /* Main Content */
+        .main {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            padding: 24px;
+            max-width: calc(100vw - var(--sidebar-width));
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .header h2 {
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+        }
+
+        .btn-secondary {
+            background: var(--secondary);
+            color: var(--text);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border);
+        }
+
+        .btn-success {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+        }
+
+        /* Grid */
+        .grid {
+            display: grid;
+            gap: 20px;
+        }
+
+        .grid-2 {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .grid-3 {
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        .grid-4 {
+            grid-template-columns: repeat(4, 1fr);
+        }
+
+        /* Contact Cards */
+        .contact-card {
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .contact-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .contact-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .contact-name {
+            font-weight: 600;
+            font-size: 16px;
+            margin-bottom: 4px;
+        }
+
+        .contact-relation {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .contact-birthday {
+            font-size: 12px;
+            color: var(--accent);
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* Stats */
+        .stat-card {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        /* Tables */
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table th,
+        .table td {
+            padding: 12px 16px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .table th {
+            font-weight: 600;
+            color: var(--text-muted);
+            font-size: 13px;
+            text-transform: uppercase;
+        }
+
+        .table tr:hover {
+            background: var(--secondary);
+        }
+
+        /* Status Badges */
+        .badge {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .badge-open {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .badge-progress {
+            background: #fef3c7;
+            color: #d97706;
+        }
+
+        .badge-closed {
+            background: #d1fae5;
+            color: #059669;
+        }
+
+        /* Forms */
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .form-input,
+        .form-select,
+        .form-textarea {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.2s;
+        }
+
+        .form-input:focus,
+        .form-select:focus,
+        .form-textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .form-textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.2s;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            background: var(--card);
+            border-radius: 16px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            transform: translateY(20px);
+            transition: transform 0.2s;
+        }
+
+        .modal-overlay.active .modal {
+            transform: translateY(0);
+        }
+
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 4px;
+            color: var(--text-muted);
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        .modal-footer {
+            padding: 16px 20px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+
+        /* AI Panel */
+        .ai-panel {
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .ai-panel-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .ai-panel-content {
+            font-size: 14px;
+            line-height: 1.6;
+            opacity: 0.95;
+        }
+
+        .ai-panel-loading {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Settings Panel */
+        .settings-section {
+            margin-bottom: 24px;
+        }
+
+        .settings-section h3 {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-muted);
+        }
+
+        .empty-state svg {
+            width: 64px;
+            height: 64px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        .empty-state h3 {
+            font-size: 18px;
+            color: var(--text);
+            margin-bottom: 8px;
+        }
+
+        /* Conversation List */
+        .conversation-item {
+            padding: 16px;
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .conversation-item:hover {
+            background: var(--secondary);
+        }
+
+        .conversation-item:last-child {
+            border-bottom: none;
+        }
+
+        .conversation-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 8px;
+        }
+
+        .conversation-contact {
+            font-weight: 600;
+        }
+
+        .conversation-date {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .conversation-type {
+            font-size: 12px;
+            padding: 2px 8px;
+            background: var(--secondary);
+            border-radius: 4px;
+        }
+
+        .conversation-summary {
+            font-size: 14px;
+            color: var(--text-muted);
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        /* Search */
+        .search-box {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px 16px 12px 44px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 14px;
+        }
+
+        .search-box svg {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 20px;
+            height: 20px;
+            color: var(--text-muted);
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 4px;
+            background: var(--secondary);
+            padding: 4px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab {
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-muted);
+            transition: all 0.2s;
+        }
+
+        .tab.active {
+            background: var(--card);
+            color: var(--text);
+            box-shadow: var(--shadow);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            .main {
+                margin-left: 0;
+                max-width: 100vw;
+            }
+            .grid-2, .grid-3, .grid-4 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Toast */
+        .toast-container {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 2000;
+        }
+
+        .toast {
+            background: var(--text);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            margin-top: 8px;
+            animation: slideIn 0.3s ease;
+        }
+
+        .toast.success {
+            background: var(--accent);
+        }
+
+        .toast.error {
+            background: var(--danger);
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <h1><span>👨‍👩‍👧‍👦</span> FamilyHub</h1>
+            </div>
+            <nav class="nav">
+                <div class="nav-item active" data-view="dashboard">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                    Dashboard
+                </div>
+                <div class="nav-item" data-view="contacts">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    Contacts
+                </div>
+                <div class="nav-item" data-view="conversations">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    Conversations
+                </div>
+                <div class="nav-item" data-view="cases">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
+                    Cases
+                    <span class="nav-badge" id="openCasesBadge">0</span>
+                </div>
+                <div class="nav-item" data-view="campaigns">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                    Campaigns
+                </div>
+                <div class="nav-item" data-view="insights">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                    AI Insights
+                </div>
+                <div class="nav-item" data-view="settings">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                    Settings
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main">
+            <!-- Dashboard View -->
+            <div id="dashboard" class="view active">
+                <div class="header">
+                    <h2>Dashboard</h2>
+                </div>
+
+                <div class="ai-panel">
+                    <div class="ai-panel-header">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                        AI Insight of the Day
+                    </div>
+                    <div class="ai-panel-content" id="dailyInsight">
+                        <div class="ai-panel-loading"><div class="spinner"></div> Loading AI insight...</div>
+                    </div>
+                </div>
+
+                <div class="grid grid-4" style="margin-bottom: 24px;">
+                    <div class="card stat-card">
+                        <div class="stat-value" id="totalContacts">0</div>
+                        <div class="stat-label">Family Members</div>
+                    </div>
+                    <div class="card stat-card">
+                        <div class="stat-value" id="totalConversations">0</div>
+                        <div class="stat-label">Conversations</div>
+                    </div>
+                    <div class="card stat-card">
+                        <div class="stat-value" id="openCases">0</div>
+                        <div class="stat-label">Open Cases</div>
+                    </div>
+                    <div class="card stat-card">
+                        <div class="stat-value" id="upcomingBirthdays">0</div>
+                        <div class="stat-label">Upcoming Birthdays</div>
+                    </div>
+                </div>
+
+                <div class="grid grid-2">
+                    <div class="card">
+                        <h3 style="margin-bottom: 16px;">Recent Conversations</h3>
+                        <div id="recentConversations"></div>
+                    </div>
+                    <div class="card">
+                        <h3 style="margin-bottom: 16px;">Open Cases</h3>
+                        <div id="recentCases"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contacts View -->
+            <div id="contacts" class="view">
+                <div class="header">
+                    <h2>Family Contacts</h2>
+                    <div class="header-actions">
+                        <button class="btn btn-primary" onclick="openModal('contactModal')">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                            Add Contact
+                        </button>
+                    </div>
+                </div>
+                <div class="search-box">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    <input type="text" placeholder="Search contacts..." id="contactSearch" oninput="filterContacts()">
+                </div>
+                <div class="grid grid-3" id="contactsGrid"></div>
+            </div>
+
+            <!-- Conversations View -->
+            <div id="conversations" class="view">
+                <div class="header">
+                    <h2>Conversations</h2>
+                    <div class="header-actions">
+                        <button class="btn btn-primary" onclick="openModal('conversationModal')">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                            Log Conversation
+                        </button>
+                    </div>
+                </div>
+                <div class="search-box">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    <input type="text" placeholder="Search conversations..." id="conversationSearch" oninput="filterConversations()">
+                </div>
+                <div class="card">
+                    <div id="conversationsList"></div>
+                </div>
+            </div>
+
+            <!-- Cases View -->
+            <div id="cases" class="view">
+                <div class="header">
+                    <h2>Cases / Takeaways</h2>
+                    <div class="header-actions">
+                        <button class="btn btn-primary" onclick="openModal('caseModal')">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                            Create Case
+                        </button>
+                    </div>
+                </div>
+                <div class="tabs">
+                    <div class="tab active" onclick="filterCases('all', this)">All</div>
+                    <div class="tab" onclick="filterCases('Open', this)">Open</div>
+                    <div class="tab" onclick="filterCases('In Progress', this)">In Progress</div>
+                    <div class="tab" onclick="filterCases('Closed', this)">Closed</div>
+                </div>
+                <div class="card">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Case</th>
+                                <th>Contact</th>
+                                <th>Status</th>
+                                <th>Due Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="casesTable"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Campaigns View -->
+            <div id="campaigns" class="view">
+                <div class="header">
+                    <h2>Birthday Campaigns</h2>
+                    <div class="header-actions">
+                        <button class="btn btn-primary" onclick="openModal('campaignModal')">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                            New Campaign
+                        </button>
+                    </div>
+                </div>
+                <div class="grid grid-2" id="campaignsGrid"></div>
+            </div>
+
+            <!-- Insights View -->
+            <div id="insights" class="view">
+                <div class="header">
+                    <h2>AI Insights</h2>
+                    <div class="header-actions">
+                        <button class="btn btn-primary" onclick="generateInsights()">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                            Refresh Insights
+                        </button>
+                    </div>
+                </div>
+                <div class="grid grid-2">
+                    <div class="card">
+                        <h3 style="margin-bottom: 16px;">🎯 Next Best Actions</h3>
+                        <div id="nextBestActions"></div>
+                    </div>
+                    <div class="card">
+                        <h3 style="margin-bottom: 16px;">💡 Talking Points</h3>
+                        <div id="talkingPoints"></div>
+                    </div>
+                    <div class="card">
+                        <h3 style="margin-bottom: 16px;">📊 Relationship Health</h3>
+                        <div id="relationshipHealth"></div>
+                    </div>
+                    <div class="card">
+                        <h3 style="margin-bottom: 16px;">🎂 Upcoming Birthdays</h3>
+                        <div id="upcomingBirthdaysList"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings View -->
+            <div id="settings" class="view">
+                <div class="header">
+                    <h2>Settings</h2>
+                </div>
+                <div class="card" style="max-width: 600px;">
+                    <div class="settings-section">
+                        <h3>🔐 Gmail API Configuration</h3>
+                        <div class="form-group">
+                            <label class="form-label">Gmail Client ID</label>
+                            <input type="text" class="form-input" id="gmailClientId" placeholder="Enter your Gmail Client ID">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Gmail API Key</label>
+                            <input type="password" class="form-input" id="gmailApiKey" placeholder="Enter your Gmail API key">
+                        </div>
+                        <button class="btn btn-secondary" onclick="saveGmailSettings()">Save Gmail Settings</button>
+                    </div>
+                    
+                    <div class="settings-section">
+                        <h3>🤖 AI API Configuration</h3>
+                        <div class="form-group">
+                            <label class="form-label">AI Provider</label>
+                            <select class="form-select" id="aiProvider">
+                                <option value="openai">OpenAI</option>
+                                <option value="anthropic">Anthropic</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">API Key</label>
+                            <input type="password" class="form-input" id="aiApiKey" placeholder="Enter your AI API key">
+                        </div>
+                        <button class="btn btn-secondary" onclick="saveAISettings()">Save AI Settings</button>
+                    </div>
+
+                    <div class="settings-section">
+                        <h3>📧 Email Settings</h3>
+                        <div class="form-group">
+                            <label class="form-label">Your Email (for drafts)</label>
+                            <input type="email" class="form-input" id="userEmail" placeholder="your@email.com">
+                        </div>
+                        <button class="btn btn-secondary" onclick="saveEmailSettings()">Save Email Settings</button>
+                    </div>
+
+                    <div class="settings-section">
+                        <h3>🗑️ Data Management</h3>
+                        <button class="btn btn-danger" onclick="exportData()">Export Data</button>
+                        <button class="btn btn-secondary" onclick="document.getElementById('importFile').click()">Import Data</button>
+                        <input type="file" id="importFile" style="display:none" accept=".json" onchange="importData(this)">
+                        <button class="btn btn-danger" onclick="clearAllData()">Clear All Data</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <div class="modal-overlay" id="contactModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="contactModalTitle">Add Contact</h3>
+                <button class="modal-close" onclick="closeModal('contactModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="contactForm" onsubmit="saveContact(event)">
+                    <input type="hidden" id="contactId">
+                    <div class="form-group">
+                        <label class="form-label">Name</label>
+                        <input type="text" class="form-input" id="contactName" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Relationship</label>
+                        <select class="form-select" id="contactRelation">
+                            <option value="spouse">Spouse</option>
+                            <option value="child">Child</option>
+                            <option value="parent">Parent</option>
+                            <option value="sibling">Sibling</option>
+                            <option value="extended">Extended Family</option>
+                            <option value="friend">Close Friend</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Birthday</label>
+                        <input type="date" class="form-input" id="contactBirthday">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-input" id="contactEmail">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Phone</label>
+                        <input type="tel" class="form-input" id="contactPhone">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Notes</label>
+                        <textarea class="form-textarea" id="contactNotes" placeholder="Preferences, interests, important dates..."></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('contactModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="document.getElementById('contactForm').requestSubmit()">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="conversationModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Log Conversation</h3>
+                <button class="modal-close" onclick="closeModal('conversationModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="conversationForm" onsubmit="saveConversation(event)">
+                    <input type="hidden" id="conversationId">
+                    <div class="form-group">
+                        <label class="form-label">Contact</label>
+                        <select class="form-select" id="conversationContact" required></select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Date</label>
+                        <input type="date" class="form-input" id="conversationDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Type</label>
+                        <select class="form-select" id="conversationType">
+                            <option value="call">Phone Call</option>
+                            <option value="text">Text Message</option>
+                            <option value="in-person">In Person</option>
+                            <option value="video">Video Chat</option>
+                            <option value="email">Email</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Summary</label>
+                        <textarea class="form-textarea" id="conversationSummary" placeholder="What did you talk about?" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Sentiment</label>
+                        <select class="form-select" id="conversationSentiment">
+                            <option value="positive">Positive 😊</option>
+                            <option value="neutral">Neutral 😐</option>
+                            <option value="challenging">Challenging 😟</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Create Case from Takeaways?</label>
+                        <input type="checkbox" id="createCase" onchange="toggleCaseFields()">
+                    </div>
+                    <div id="caseFields" style="display:none;">
+                        <div class="form-group">
+                            <label class="form-label">Case Title</label>
+                            <input type="text" class="form-input" id="caseTitle">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Case Description</label>
+                            <textarea class="form-textarea" id="caseDescription"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Due Date</label>
+                            <input type="date" class="form-input" id="caseDueDate">
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('conversationModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="document.getElementById('conversationForm').requestSubmit()">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="caseModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Create Case</h3>
+                <button class="modal-close" onclick="closeModal('caseModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="caseForm" onsubmit="saveCase(event)">
+                    <input type="hidden" id="caseId">
+                    <div class="form-group">
+                        <label class="form-label">Related Contact (optional)</label>
+                        <select class="form-select" id="caseContact"></select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Title</label>
+                        <input type="text" class="form-input" id="caseTitleInput" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Description</label>
+                        <textarea class="form-textarea" id="caseDescriptionInput" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Status</label>
+                        <select class="form-select" id="caseStatus">
+                            <option value="Open">Open</option>
+                            <option value="In Progress">In Progress</option>
+                            <option value="Closed">Closed</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Due Date</label>
+                        <input type="date" class="form-input" id="caseDueDateInput">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('caseModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="document.getElementById('caseForm').requestSubmit()">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="campaignModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Create Campaign</h3>
+                <button class="modal-close" onclick="closeModal('campaignModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="campaignForm" onsubmit="saveCampaign(event)">
+                    <div class="form-group">
+                        <label class="form-label">Campaign Name</label>
+                        <input type="text" class="form-input" id="campaignName" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Trigger</label>
+                        <select class="form-select" id="campaignTrigger">
+                            <option value="birthday">Birthday</option>
+                            <option value="anniversary">Anniversary</option>
+                            <option value="custom">Custom Date</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Days Before</label>
+                        <input type="number" class="form-input" id="campaignDaysBefore" value="0" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Email Subject</label>
+                        <input type="text" class="form-input" id="campaignSubject" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Email Template</label>
+                        <textarea class="form-textarea" id="campaignTemplate" placeholder="Use {NAME} for contact's name, {DAYS} for days until birthday" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Enabled</label>
+                        <input type="checkbox" id="campaignEnabled" checked>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('campaignModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="document.getElementById('campaignForm').requestSubmit()">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script>
+        // Data Store
+        let data = {
+            contacts: [],
+            conversations: [],
+            cases: [],
+            campaigns: [],
+            settings: {
+                gmailClientId: '',
+                gmailApiKey: '',
+                aiProvider: 'openai',
+                aiApiKey: '',
+                userEmail: ''
+            }
+        };
+
+        // Load data from localStorage
+        function loadData() {
+            const saved = localStorage.getItem('familyhub_data');
+            if (saved) {
+                data = JSON.parse(saved);
+            }
+            // Load settings
+            document.getElementById('gmailClientId').value = data.settings.gmailClientId || '';
+            document.getElementById('gmailApiKey').value = data.settings.gmailApiKey || '';
+            document.getElementById('aiProvider').value = data.settings.aiProvider || 'openai';
+            document.getElementById('aiApiKey').value = data.settings.aiApiKey || '';
+            document.getElementById('userEmail').value = data.settings.userEmail || '';
+        }
+
+        // Save data to localStorage
+        function saveData() {
+            localStorage.setItem('familyhub_data', JSON.stringify(data));
+        }
+
+        // Navigation
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', () => {
+                const view = item.dataset.view;
+                showView(view);
+            });
+        });
+
+        function showView(viewName) {
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.getElementById(viewName).classList.add('active');
+            document.querySelector(`[data-view="${viewName}"]`).classList.add('active');
+            
+            // Refresh data for view
+            if (viewName === 'dashboard') renderDashboard();
+            if (viewName === 'contacts') renderContacts();
+            if (viewName === 'conversations') renderConversations();
+            if (viewName === 'cases') renderCases();
+            if (viewName === 'campaigns') renderCampaigns();
+            if (viewName === 'insights') generateInsights();
+        }
+
+        // Modal helpers
+        function openModal(id) {
+            document.getElementById(id).classList.add('active');
+            if (id === 'conversationModal' || id === 'caseModal') {
+                populateContactSelects();
+            }
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('active');
+        }
+
+        // Toast notifications
+        function showToast(message, type = 'default') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        // ===== CONTACTS =====
+        function renderContacts() {
+            const grid = document.getElementById('contactsGrid');
+            if (data.contacts.length === 0) {
+                grid.innerHTML = '<div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><h3>No contacts yet</h3><p>Add your first family member</p></div>';
+                return;
+            }
+            grid.innerHTML = data.contacts.map(contact => {
+                const initials = contact.name.split(' ').map(n => n[0]).join('').toUpperCase();
+                const birthday = contact.birthday ? formatBirthday(contact.birthday) : '';
+                return `
+                    <div class="card contact-card" onclick="editContact('${contact.id}')">
+                        <div class="contact-avatar">${initials}</div>
+                        <div class="contact-name">${contact.name}</div>
+                        <div class="contact-relation">${contact.relation}</div>
+                        ${birthday ? `<div class="contact-birthday">🎂 ${birthday}</div>` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function filterContacts() {
+            const query = document.getElementById('contactSearch').value.toLowerCase();
+            const filtered = data.contacts.filter(c => c.name.toLowerCase().includes(query));
+            const grid = document.getElementById('contactsGrid');
+            grid.innerHTML = filtered.map(contact => {
+                const initials = contact.name.split(' ').map(n => n[0]).join('').toUpperCase();
+                const birthday = contact.birthday ? formatBirthday(contact.birthday) : '';
+                return `
+                    <div class="card contact-card" onclick="editContact('${contact.id}')">
+                        <div class="contact-avatar">${initials}</div>
+                        <div class="contact-name">${contact.name}</div>
+                        <div class="contact-relation">${contact.relation}</div>
+                        ${birthday ? `<div class="contact-birthday">🎂 ${birthday}</div>` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function editContact(id) {
+            const contact = data.contacts.find(c => c.id === id);
+            if (!contact) return;
+            document.getElementById('contactId').value = contact.id;
+            document.getElementById('contactName').value = contact.name;
+            document.getElementById('contactRelation').value = contact.relation;
+            document.getElementById('contactBirthday').value = contact.birthday || '';
+            document.getElementById('contactEmail').value = contact.email || '';
+            document.getElementById('contactPhone').value = contact.phone || '';
+            document.getElementById('contactNotes').value = contact.notes || '';
+            document.getElementById('contactModalTitle').textContent = 'Edit Contact';
+            openModal('contactModal');
+        }
+
+        function saveContact(e) {
+            e.preventDefault();
+            const id = document.getElementById('contactId').value;
+            const contact = {
+                id: id || Date.now().toString(),
+                name: document.getElementById('contactName').value,
+                relation: document.getElementById('contactRelation').value,
+                birthday: document.getElementById('contactBirthday').value,
+                email: document.getElementById('contactEmail').value,
+                phone: document.getElementById('contactPhone').value,
+                notes: document.getElementById('contactNotes').value,
+                createdAt: id ? data.contacts.find(c => c.id === id)?.createdAt : new Date().toISOString()
+            };
+            
+            if (id) {
+                const index = data.contacts.findIndex(c => c.id === id);
+                data.contacts[index] = contact;
+            } else {
+                data.contacts.push(contact);
+            }
+            
+            saveData();
+            closeModal('contactModal');
+            renderContacts();
+            showToast('Contact saved!', 'success');
+            document.getElementById('contactForm').reset();
+            document.getElementById('contactId').value = '';
+            document.getElementById('contactModalTitle').textContent = 'Add Contact';
+        }
+
+        function formatBirthday(date) {
+            if (!date) return '';
+            const bday = new Date(date);
+            const today = new Date();
+            const thisYear = today.getFullYear();
+            const nextBday = new Date(thisYear, bday.getMonth(), bday.getDate());
+            if (nextBday < today) nextBday.setFullYear(thisYear + 1);
+            const daysUntil = Math.ceil((nextBday - today) / (1000 * 60 * 60 * 24));
+            return `${bday.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} (${daysUntil} days)`;
+        }
+
+        // ===== CONVERSATIONS =====
+        function renderConversations() {
+            const list = document.getElementById('conversationsList');
+            if (data.conversations.length === 0) {
+                list.innerHTML = '<div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><h3>No conversations logged</h3><p>Start tracking your family interactions</p></div>';
+                return;
+            }
+            list.innerHTML = data.conversations
+                .sort((a, b) => new Date(b.date) - new Date(a.date))
+                .map(conv => {
+                    const contact = data.contacts.find(c => c.id === conv.contactId);
+                    const typeIcons = { call: '📞', text: '💬', 'in-person': '🤝', video: '📹', email: '📧' };
+                    return `
+                        <div class="conversation-item" onclick="editConversation('${conv.id}')">
+                            <div class="conversation-header">
+                                <div>
+                                    <span class="conversation-contact">${contact?.name || 'Unknown'}</span>
+                                    <span class="conversation-type">${typeIcons[conv.type]} ${conv.type}</span>
+                                </div>
+                                <span class="conversation-date">${new Date(conv.date).toLocaleDateString()}</span>
+                            </div>
+                            <div class="conversation-summary">${conv.summary}</div>
+                        </div>
+                    `;
+                }).join('');
+        }
+
+        function filterConversations() {
+            const query = document.getElementById('conversationSearch').value.toLowerCase();
+            const filtered = data.conversations.filter(c => {
+                const contact = data.contacts.find(cont => cont.id === c.contactId);
+                return c.summary.toLowerCase().includes(query) || contact?.name.toLowerCase().includes(query);
+            });
+            const list = document.getElementById('conversationsList');
+            list.innerHTML = filtered
+                .sort((a, b) => new Date(b.date) - new Date(a.date))
+                .map(conv => {
+                    const contact = data.contacts.find(c => c.id === conv.contactId);
+                    const typeIcons = { call: '📞', text: '💬', 'in-person': '🤝', video: '📹', email: '📧' };
+                    return `
+                        <div class="conversation-item" onclick="editConversation('${conv.id}')">
+                            <div class="conversation-header">
+                                <div>
+                                    <span class="conversation-contact">${contact?.name || 'Unknown'}</span>
+                                    <span class="conversation-type">${typeIcons[conv.type]} ${conv.type}</span>
+                                </div>
+                                <span class="conversation-date">${new Date(conv.date).toLocaleDateString()}</span>
+                            </div>
+                            <div class="conversation-summary">${conv.summary}</div>
+                        </div>
+                    `;
+                }).join('');
+        }
+
+        function editConversation(id) {
+            const conv = data.conversations.find(c => c.id === id);
+            if (!conv) return;
+            document.getElementById('conversationId').value = conv.id;
+            document.getElementById('conversationContact').value = conv.contactId;
+            document.getElementById('conversationDate').value = conv.date;
+            document.getElementById('conversationType').value = conv.type;
+            document.getElementById('conversationSummary').value = conv.summary;
+            document.getElementById('conversationSentiment').value = conv.sentiment || 'neutral';
+            openModal('conversationModal');
+        }
+
+        function populateContactSelects() {
+            const options = '<option value="">Select contact...</option>' + 
+                data.contacts.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+            document.getElementById('conversationContact').innerHTML = options;
+            document.getElementById('caseContact').innerHTML = options;
+        }
+
+        function toggleCaseFields() {
+            const show = document.getElementById('createCase').checked;
+            document.getElementById('caseFields').style.display = show ? 'block' : 'none';
+        }
+
+        function saveConversation(e) {
+            e.preventDefault();
+            const createCase = document.getElementById('createCase').checked;
+            const convId = document.getElementById('conversationId').value;
+            
+            const conversation = {
+                id: convId || Date.now().toString(),
+                contactId: document.getElementById('conversationContact').value,
+                date: document.getElementById('conversationDate').value,
+                type: document.getElementById('conversationType').value,
+                summary: document.getElementById('conversationSummary').value,
+                sentiment: document.getElementById('conversationSentiment').value
+            };
+
+            if (convId) {
+                const index = data.conversations.findIndex(c => c.id === convId);
+                data.conversations[index] = conversation;
+            } else {
+                data.conversations.push(conversation);
+            }
+
+            // Create case if checked
+            if (createCase && !convId) {
+                const contact = data.contacts.find(c => c.id === conversation.contactId);
+                const newCase = {
+                    id: Date.now().toString(),
+                    contactId: conversation.contactId,
+                    conversationId: conversation.id,
+                    title: document.getElementById('caseTitle').value || `Follow-up with ${contact?.name}`,
+                    description: document.getElementById('caseDescription').value || conversation.summary,
+                    status: 'Open',
+                    dueDate: document.getElementById('caseDueDate').value || '',
+                    createdAt: new Date().toISOString()
+                };
+                data.cases.push(newCase);
+            }
+
+            saveData();
+            closeModal('conversationModal');
+            renderConversations();
+            showToast('Conversation saved!', 'success');
+            document.getElementById('conversationForm').reset();
+            document.getElementById('conversationId').value = '';
+        }
+
+        // ===== CASES =====
+        function renderCases(filter = 'all') {
+            const tbody = document.getElementById('casesTable');
+            let cases = data.cases;
+            if (filter !== 'all') {
+                cases = cases.filter(c => c.status === filter);
+            }
+            
+            if (cases.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="empty-state">No cases found</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = cases.map(c => {
+                const contact = data.contacts.find(cont => cont.id === c.contactId);
+                const statusBadge = c.status === 'Open' ? 'badge-open' : c.status === 'In Progress' ? 'badge-progress' : 'badge-closed';
+                return `
+                    <tr>
+                        <td><strong>${c.title}</strong><br><small style="color:var(--text-muted)">${c.description?.substring(0, 50)}...</small></td>
+                        <td>${contact?.name || '-'}</td>
+                        <td><span class="badge ${statusBadge}">${c.status}</span></td>
+                        <td>${c.dueDate ? new Date(c.dueDate).toLocaleDateString() : '-'}</td>
+                        <td>
+                            <button class="btn btn-secondary" onclick="editCase('${c.id}')">Edit</button>
+                            <button class="btn btn-danger" onclick="deleteCase('${c.id}')" style="margin-left:8px">Delete</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            document.getElementById('openCasesBadge').textContent = data.cases.filter(c => c.status === 'Open').length;
+        }
+
+        function filterCases(status, tab) {
+            document.querySelectorAll('.tabs .tab').forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+            renderCases(status);
+        }
+
+        function editCase(id) {
+            const caseItem = data.cases.find(c => c.id === id);
+            if (!caseItem) return;
+            document.getElementById('caseId').value = caseItem.id;
+            document.getElementById('caseContact').value = caseItem.contactId || '';
+            document.getElementById('caseTitleInput').value = caseItem.title;
+            document.getElementById('caseDescriptionInput').value = caseItem.description || '';
+            document.getElementById('caseStatus').value = caseItem.status;
+            document.getElementById('caseDueDateInput').value = caseItem.dueDate || '';
+            openModal('caseModal');
+        }
+
+        function saveCase(e) {
+            e.preventDefault();
+            const id = document.getElementById('caseId').value;
+            const caseItem = {
+                id: id || Date.now().toString(),
+                contactId: document.getElementById('caseContact').value,
+                title: document.getElementById('caseTitleInput').value,
+                description: document.getElementById('caseDescriptionInput').value,
+                status: document.getElementById('caseStatus').value,
+                dueDate: document.getElementById('caseDueDateInput').value,
+                createdAt: id ? data.cases.find(c => c.id === id)?.createdAt : new Date().toISOString()
+            };
+
+            if (id) {
+                const index = data.cases.findIndex(c => c.id === id);
+                data.cases[index] = caseItem;
+            } else {
+                data.cases.push(caseItem);
+            }
+
+            saveData();
+            closeModal('caseModal');
+            renderCases();
+            showToast('Case saved!', 'success');
+            document.getElementById('caseForm').reset();
+            document.getElementById('caseId').value = '';
+        }
+
+        function deleteCase(id) {
+            if (confirm('Delete this case?')) {
+                data.cases = data.cases.filter(c => c.id !== id);
+                saveData();
+                renderCases();
+                showToast('Case deleted', 'success');
+            }
+        }
+
+        // ===== CAMPAIGNS =====
+        function renderCampaigns() {
+            const grid = document.getElementById('campaignsGrid');
+            if (data.campaigns.length === 0) {
+                grid.innerHTML = '<div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg><h3>No campaigns</h3><p>Create automated birthday emails</p></div>';
+                return;
+            }
+            grid.innerHTML = data.campaigns.map(c => `
+                <div class="card">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+                        <h3>${c.name}</h3>
+                        <span class="badge ${c.enabled ? 'badge-open' : 'badge-closed'}">${c.enabled ? 'Active' : 'Paused'}</span>
+                    </div>
+                    <p style="font-size:14px;color:var(--text-muted)">Trigger: ${c.trigger}</p>
+                    <p style="font-size:14px;color:var(--text-muted)">Days before: ${c.daysBefore}</p>
+                    <p style="font-size:14px;margin-top:8px"><strong>Subject:</strong> ${c.subject}</p>
+                    <div style="margin-top:16px;display:flex;gap:8px">
+                        <button class="btn btn-secondary" onclick="editCampaign('${c.id}')">Edit</button>
+                        <button class="btn btn-danger" onclick="deleteCampaign('${c.id}')">Delete</button>
+                        <button class="btn btn-primary" onclick="runCampaign('${c.id}')">Run Now</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function saveCampaign(e) {
+            e.preventDefault();
+            const campaign = {
+                id: Date.now().toString(),
+                name: document.getElementById('campaignName').value,
+                trigger: document.getElementById('campaignTrigger').value,
+                daysBefore: parseInt(document.getElementById('campaignDaysBefore').value),
+                subject: document.getElementById('campaignSubject').value,
+                template: document.getElementById('campaignTemplate').value,
+                enabled: document.getElementById('campaignEnabled').checked
+            };
+            data.campaigns.push(campaign);
+            saveData();
+            closeModal('campaignModal');
+            renderCampaigns();
+            showToast('Campaign created!', 'success');
+            document.getElementById('campaignForm').reset();
+        }
+
+        function deleteCampaign(id) {
+            if (confirm('Delete this campaign?')) {
+                data.campaigns = data.campaigns.filter(c => c.id !== id);
+                saveData();
+                renderCampaigns();
+            }
+        }
+
+        async function runCampaign(campaignId) {
+            const campaign = data.campaigns.find(c => c.id === campaignId);
+            if (!campaign) return;
+
+            // Find contacts with upcoming birthdays
+            const today = new Date();
+            const contactsWithBirthdays = data.contacts.filter(contact => {
+                if (!contact.birthday) return false;
+                const bday = new Date(contact.birthday);
+                const thisYear = new Date(today.getFullYear(), bday.getMonth(), bday.getDate());
+                if (thisYear < today) thisYear.setFullYear(today.getFullYear() + 1);
+                const daysUntil = Math.ceil((thisYear - today) / (1000 * 60 * 60 * 24));
+                return daysUntil <= 7; // Within next week
+            });
+
+            if (contactsWithBirthdays.length === 0) {
+                showToast('No upcoming birthdays this week', 'default');
+                return;
+            }
+
+            // Generate email drafts via Gmail API
+            for (const contact of contactsWithBirthdays) {
+                const emailBody = campaign.template
+                    .replace(/{NAME}/g, contact.name)
+                    .replace(/{DAYS}/g, '7');
+                
+                await createGmailDraft(contact.email, campaign.subject, emailBody);
+            }
+
+            showToast(`Created ${contactsWithBirthdays.length} email drafts!`, 'success');
+        }
+
+        async function createGmailDraft(to, subject, body) {
+            // This would use Gmail API in production
+            // For now, show the draft in a modal
+            showToast(`Draft for ${to}: ${subject}`, 'success');
+            console.log('Would create draft:', { to, subject, body });
+        }
+
+        // ===== AI INSIGHTS =====
+        async function generateInsights() {
+            const nextBest = document.getElementById('nextBestActions');
+            const talking = document.getElementById('talkingPoints');
+            const health = document.getElementById('relationshipHealth');
+            const birthdays = document.getElementById('upcomingBirthdaysList');
+
+            nextBest.innerHTML = '<div class="ai-panel-loading"><div class="spinner"></div> Analyzing...</div>';
+            talking.innerHTML = '<div class="ai-panel-loading"><div class="spinner"></div> Generating...</div>';
+            health.innerHTML = '<div class="ai-panel-loading"><div class="spinner"></div> Computing...</div>';
+            birthdays.innerHTML = '<div class="ai-panel-loading"><div class="spinner"></div> Loading...</div>';
+
+            // Check for API key
+            const apiKey = data.settings.aiApiKey;
+            const provider = data.settings.aiProvider;
+
+            if (!apiKey) {
+                nextBest.innerHTML = '<p style="color:var(--text-muted)">⚠️ No AI API key configured. Add one in Settings to enable AI insights.</p>';
+                talking.innerHTML = '<p style="color:var(--text-muted)">⚠️ Configure AI in Settings</p>';
+                health.innerHTML = '<p style="color:var(--text-muted)">⚠️ Configure AI in Settings</p>';
+                birthdays.innerHTML = getUpcomingBirthdaysHTML();
+                return;
+            }
+
+            // Build context for AI
+            const contactsSummary = data.contacts.map(c => 
+                `- ${c.name} (${c.relation}): Birthday ${c.birthday || 'unknown'}, Notes: ${c.notes || 'none'}`
+            ).join('\n');
+
+            const recentConvos = data.conversations
+                .sort((a, b) => new Date(b.date) - new Date(a.date))
+                .slice(0, 5)
+                .map(c => {
+                    const contact = data.contacts.find(cont => cont.id === c.contactId);
+                    return `- ${contact?.name}: ${c.summary}`;
+                }).join('\n');
+
+            const openCases = data.cases
+                .filter(c => c.status !== 'Closed')
+                .map(c => {
+                    const contact = data.contacts.find(cont => cont.id === c.contactId);
+                    return `- ${c.title} (${contact?.name || 'No contact'}) - ${c.status}`;
+                }).join('\n');
+
+            const prompt = `You are a family relationship advisor. Based on this family CRM data, provide insights:
+
+FAMILY CONTACTS:
+${contactsSummary || 'No contacts yet'}
+
+RECENT CONVERSATIONS:
+${recentConvos || 'No conversations yet'}
+
+OPEN CASES/TAKEAWAYS:
+${openCases || 'No open cases'}
+
+Please provide a JSON response with these 3 sections:
+1. "nextBestActions": 3 specific action items I should take this week to strengthen family relationships
+2. "talkingPoints": 3-5 talking points or topics to discuss with family members based on recent interactions
+3. "relationshipHealth": Brief assessment of relationship status with each immediate family member (spouse, kids)
+
+Return ONLY valid JSON, no other text.`;
+
+            try {
+                let response;
+                if (provider === 'openai') {
+                    response = await fetch('https://api.openai.com/v1/chat/completions', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${apiKey}`
+                        },
+                        body: JSON.stringify({
+                            model: 'gpt-4o-mini',
+                            messages: [{ role: 'user', content: prompt }],
+                            temperature: 0.7
+                        })
+                    });
+                    const result = await response.json();
+                    const content = result.choices[0].message.content;
+                    const insights = JSON.parse(content);
+                    
+                    nextBest.innerHTML = insights.nextBestActions.map(a => `<p style="margin-bottom:8px">🎯 ${a}</p>`).join('');
+                    talking.innerHTML = insights.talkingPoints.map(t => `<p style="margin-bottom:8px">💬 ${t}</p>`).join('');
+                    health.innerHTML = insights.relationshipHealth.map(r => `<p style="margin-bottom:8px">❤️ ${r}</p>`).join('');
+                } else if (provider === 'anthropic') {
+                    response = await fetch('https://api.anthropic.com/v1/messages', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'x-api-key': apiKey,
+                            'anthropic-version': '2023-06-01'
+                        },
+                        body: JSON.stringify({
+                            model: 'claude-3-haiku-20240307',
+                            max_tokens: 1024,
+                            messages: [{ role: 'user', content: prompt }]
+                        })
+                    });
+                    const result = await response.json();
+                    const content = result.content[0].text;
+                    const insights = JSON.parse(content);
+                    
+                    nextBest.innerHTML = insights.nextBestActions.map(a => `<p style="margin-bottom:8px">🎯 ${a}</p>`).join('');
+                    talking.innerHTML = insights.talkingPoints.map(t => `<p style="margin-bottom:8px">💬 ${t}</p>`).join('');
+                    health.innerHTML = insights.relationshipHealth.map(r => `<p style="margin-bottom:8px">❤️ ${r}</p>`).join('');
+                }
+            } catch (error) {
+                console.error('AI Error:', error);
+                nextBest.innerHTML = '<p style="color:var(--danger)">Error generating insights. Check your API key.</p>';
+                talking.innerHTML = '<p style="color:var(--text-muted)">Using fallback suggestions...</p>';
+                talking.innerHTML = `
+                    <p style="margin-bottom:8px">💬 Ask about their day</p>
+                    <p style="margin-bottom:8px">💬 Share something you're grateful for</p>
+                    <p style="margin-bottom:8px">💬 Plan a family activity</p>
+                `;
+            }
+
+            birthdays.innerHTML = getUpcomingBirthdaysHTML();
+        }
+
+        function getUpcomingBirthdaysHTML() {
+            const today = new Date();
+            const upcoming = data.contacts
+                .filter(c => c.birthday)
+                .map(c => {
+                    const bday = new Date(c.birthday);
+                    const thisYear = new Date(today.getFullYear(), bday.getMonth(), bday.getDate());
+                    if (thisYear < today) thisYear.setFullYear(today.getFullYear() + 1);
+                    const daysUntil = Math.ceil((thisYear - today) / (1000 * 60 * 60 * 24));
+                    return { ...c, daysUntil, nextBday: thisYear };
+                })
+                .filter(c => c.daysUntil <= 30)
+                .sort((a, b) => a.daysUntil - b.daysUntil);
+
+            if (upcoming.length === 0) {
+                return '<p style="color:var(--text-muted)">No birthdays in the next 30 days</p>';
+            }
+
+            return upcoming.map(c => `
+                <p style="margin-bottom:8px">🎂 <strong>${c.name}</strong> - ${c.daysUntil} day(s) away</p>
+            `).join('');
+        }
+
+        // ===== DASHBOARD =====
+        function renderDashboard() {
+            document.getElementById('totalContacts').textContent = data.contacts.length;
+            document.getElementById('totalConversations').textContent = data.conversations.length;
+            document.getElementById('openCases').textContent = data.cases.filter(c => c.status === 'Open').length;
+            
+            const today = new Date();
+            const upcomingBdays = data.contacts.filter(c => {
+                if (!c.birthday) return false;
+                const bday = new Date(c.birthday);
+                const thisYear = new Date(today.getFullYear(), bday.getMonth(), bday.getDate());
+                if (thisYear < today) thisYear.setFullYear(today.getFullYear() + 1);
+                return Math.ceil((thisYear - today) / (1000 * 60 * 60 * 24)) <= 30;
+            }).length;
+            document.getElementById('upcomingBirthdays').textContent = upcomingBdays;
+
+            // Recent conversations
+            const recentConvos = document.getElementById('recentConversations');
+            const recent = data.conversations.sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 3);
+            if (recent.length === 0) {
+                recentConvos.innerHTML = '<p style="color:var(--text-muted)">No conversations yet</p>';
+            } else {
+                recentConvos.innerHTML = recent.map(c => {
+                    const contact = data.contacts.find(cont => cont.id === c.contactId);
+                    return `<p style="margin-bottom:8px"><strong>${contact?.name || 'Unknown'}</strong>: ${c.summary.substring(0, 50)}...</p>`;
+                }).join('');
+            }
+
+            // Open cases
+            const recentCases = document.getElementById('recentCases');
+            const openCases = data.cases.filter(c => c.status !== 'Closed').slice(0, 3);
+            if (openCases.length === 0) {
+                recentCases.innerHTML = '<p style="color:var(--text-muted)">No open cases</p>';
+            } else {
+                recentCases.innerHTML = openCases.map(c => {
+                    const contact = data.contacts.find(cont => cont.id === c.contactId);
+                    return `<p style="margin-bottom:8px"><strong>${c.title}</strong> - ${contact?.name || 'No contact'}</p>`;
+                }).join('');
+            }
+
+            // AI Daily Insight
+            generateDailyInsight();
+        }
+
+        async function generateDailyInsight() {
+            const insight = document.getElementById('dailyInsight');
+            const apiKey = data.settings.aiApiKey;
+            
+            if (!apiKey) {
+                insight.innerHTML = '⚠️ Configure AI API key in Settings to see daily insights';
+                return;
+            }
+
+            insight.innerHTML = '<div class="ai-panel-loading"><div class="spinner"></div> Loading insight...</div>';
+
+            const prompt = `Give me one short, actionable insight for strengthening family relationships today. Keep it under 2 sentences. Be specific and practical.`;
+
+            try {
+                const response = await fetch('https://api.openai.com/v1/chat/completions', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${apiKey}`
+                    },
+                    body: JSON.stringify({
+                        model: 'gpt-4o-mini',
+                        messages: [{ role: 'user', content: prompt }],
+                        temperature: 0.7
+                    })
+                });
+                const result = await response.json();
+                insight.textContent = result.choices[0].message.content;
+            } catch (error) {
+                insight.textContent = 'Take a moment today to ask a family member about something they care about.';
+            }
+        }
+
+        // ===== SETTINGS =====
+        function saveGmailSettings() {
+            data.settings.gmailClientId = document.getElementById('gmailClientId').value;
+            data.settings.gmailApiKey = document.getElementById('gmailApiKey').value;
+            saveData();
+            showToast('Gmail settings saved!', 'success');
+        }
+
+        function saveAISettings() {
+            data.settings.aiProvider = document.getElementById('aiProvider').value;
+            data.settings.aiApiKey = document.getElementById('aiApiKey').value;
+            saveData();
+            showToast('AI settings saved!', 'success');
+        }
+
+        function saveEmailSettings() {
+            data.settings.userEmail = document.getElementById('userEmail').value;
+            saveData();
+            showToast('Email settings saved!', 'success');
+        }
+
+        function exportData() {
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'familyhub-backup.json';
+            a.click();
+            showToast('Data exported!', 'success');
+        }
+
+        function importData(input) {
+            const file = input.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    data = JSON.parse(e.target.result);
+                    saveData();
+                    loadData();
+                    showToast('Data imported!', 'success');
+                } catch (err) {
+                    showToast('Invalid file format', 'error');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function clearAllData() {
+            if (confirm('Are you sure? This will delete all your data permanently.')) {
+                data = {
+                    contacts: [],
+                    conversations: [],
+                    cases: [],
+                    campaigns: [],
+                    settings: data.settings
+                };
+                saveData();
+                showToast('All data cleared', 'success');
+                renderDashboard();
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            loadData();
+            renderDashboard();
+            
+            // Set today's date for conversation form
+            document.getElementById('conversationDate').value = new Date().toISOString().split('T')[0];
+        });
+    </script>
+</body>
+</html>
